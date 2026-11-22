@@ -1,6 +1,6 @@
 spring:
   application:
-    name: Reportes
+    name: ms-reportes
   profiles:
     active: dev
 
