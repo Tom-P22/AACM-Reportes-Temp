@@ -30,7 +30,7 @@ eureka:
 
 springdoc:
   api-docs:
-    path: /v3/api-docs
+    path: /api/v1/reportes/v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
   openapi:
