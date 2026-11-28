@@ -27,6 +27,7 @@ public class ReporteController {
     private final ReporteService reporteService;
 
     @PostMapping("/generar")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
     @Operation(
         summary = "Generar balance analítico consolidado", 
         description = "Consulta síncronamente los montos de ms-pagos e indicadores de ms-reservas para guardar y devolver una auditoría completa.",
@@ -52,8 +53,9 @@ public class ReporteController {
     })
     public ResponseEntity<DtoReporteResponse> crearBalanceAnalitico(
             @Valid @RequestBody DtoGenerarReporteRequest request,
-            @Parameter(hidden = true) @RequestHeader("Authorization") String token) {
+            @Parameter(hidden = true) @RequestHeader("Authorization") String token, java.security.Principal administrador) {
         
+        request.setGeneradoPor(administrador.getName());
         DtoReporteResponse response = reporteService.procesarYGuardarReporte(request, token);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }

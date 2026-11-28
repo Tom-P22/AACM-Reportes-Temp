@@ -5,6 +5,9 @@ import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class AnaliticaClient {
@@ -32,9 +35,8 @@ public class AnaliticaClient {
                     .header("Authorization", tokenLimpio)
                     .retrieve()
                     .body(Double.class);
-        } catch (Exception e) {
-            System.err.println("[Error] MS-PAGOS: " + e.getMessage());
-            return 0.0;
+        } catch (RestClientException error) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "No se pudieron obtener todos los datos del reporte.", error);
         }
     }
 
@@ -51,9 +53,8 @@ public class AnaliticaClient {
                     .header("Authorization", tokenLimpio)
                     .retrieve()
                     .body(Integer.class);
-        } catch (Exception e) {
-            System.err.println("[ERROR] MS-RESERVAS (Conteo): " + e.getMessage());
-            return 0;
+        } catch (RestClientException error) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "No se pudieron obtener todos los datos del reporte.", error);
         }
     }
 
@@ -70,9 +71,8 @@ public class AnaliticaClient {
                     .header("Authorization", tokenLimpio)
                     .retrieve()
                     .body(String.class);
-        } catch (Exception e) {
-            System.err.println("[ERROR] MS-RESERVAS (Estrella): " + e.getMessage());
-            return "Sin datos";
+        } catch (RestClientException error) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "No se pudieron obtener todos los datos del reporte.", error);
         }
     }
 }
