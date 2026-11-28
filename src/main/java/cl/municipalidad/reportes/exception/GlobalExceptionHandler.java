@@ -48,6 +48,17 @@ public class GlobalExceptionHandler {
      * 🔥 Capa de contención global para cualquier error imprevisto del sistema (HTTP 500)
      * Evita fugas de información sensible en entornos de producción.
      */
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> handleResponseStatus(org.springframework.web.server.ResponseStatusException error) {
+        return ResponseEntity.status(error.getStatusCode()).body(Map.of("message",
+                error.getReason() == null ? "No se pudo generar el reporte." : error.getReason()));
+    }
+
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<Map<String, String>> handleAccessDenied() {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", "Se requiere acceso de administrador."));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleAllUnexpectedExceptions(Exception ex) {
         Map<String, Object> error = new HashMap<>();

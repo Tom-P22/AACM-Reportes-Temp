@@ -46,6 +46,18 @@ class ReporteServiceTest {
 
     // 1. TEST FLUJO FELIZ: Guardar y consolidar datos correctamente
     @Test
+    void rechazaUnRangoFuturoAunqueEsteOrdenado() {
+        var hoy = LocalDate.now(java.time.ZoneId.of("America/Santiago"));
+        requestValido.setFechaInicio(hoy.plusDays(1));
+        requestValido.setFechaFin(hoy.plusDays(2));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> reporteService.procesarYGuardarReporte(requestValido, "Bearer demo"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("hasta hoy");
+        org.mockito.Mockito.verifyNoInteractions(analiticaClient, reporteRepository);
+    }
+
+    @Test
     void procesarYGuardarReporte_CuandoDatosSonValidos_DebeRetornarResponseCorrecto() {
         when(analiticaClient.obtenerRecaudacionPorRango(any(), any(), any())).thenReturn(50000.0);
         when(analiticaClient.obtenerTotalReservasPorRango(any(), any(), any())).thenReturn(25);

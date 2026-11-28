@@ -28,6 +28,11 @@ public class ReporteService {
             throw new IllegalArgumentException("Error de negocio: La fecha de inicio no puede ser posterior a la fecha de fin.");
         }
 
+        var hoy = java.time.LocalDate.now(java.time.ZoneId.of("America/Santiago"));
+        if (request.getFechaInicio().isAfter(hoy) || request.getFechaFin().isAfter(hoy)) {
+            throw new IllegalArgumentException("El reporte solo admite fechas hasta hoy.");
+        }
+
         Double recaudacionTotal = analiticaClient.obtenerRecaudacionPorRango(request.getFechaInicio(), request.getFechaFin(), token);
         Integer cantidadReservas = analiticaClient.obtenerTotalReservasPorRango(request.getFechaInicio(), request.getFechaFin(), token);
         String canchaEstrella = analiticaClient.obtenerCanchaEstrellaPorRango(request.getFechaInicio(), request.getFechaFin(), token);
